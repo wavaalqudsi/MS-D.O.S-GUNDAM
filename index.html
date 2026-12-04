@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>G.U.N.D.A.M. M.O.S. — Simulasi DOS Kokpit Gundam</title>
+  <meta name="description" content="Game edukasi simulasi Disk Operating System (DOS) untuk kelas X SMK bertema kokpit Gundam.">
+  <!-- Font opsional (butuh internet). Bila offline, otomatis memakai font sistem. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="stage" id="stage" data-state="HOME">
+
+  <!-- ===================== KOKPIT ===================== -->
+  <div class="cockpit" id="cockpit">
+
+    <!-- ---------- PANEL KIRI ---------- -->
+    <aside class="panel-left">
+      <button class="btn-pause" id="btnPause" type="button" aria-label="Pause (Esc)" title="Pause (Esc)" disabled>
+        <span></span><span></span>
+      </button>
+      <div class="speaker"></div>
+      <div class="power-bars" aria-hidden="true">
+        <i class="pbar g"></i><i class="pbar g"></i><i class="pbar y"></i>
+      </div>
+      <div class="lamps">
+        <div class="lamp lamp-alert"   id="lampAlert">ALERT</div>
+        <div class="lamp lamp-test"    id="lampTest">TEST</div>
+        <div class="lamp lamp-select"  id="lampSelect">SELECT</div>
+        <div class="lamp lamp-operate" id="lampOperate">OPERATE</div>
+      </div>
+      <div class="yellow-bar" id="yellowBarLeft"></div>
+    </aside>
+
+    <!-- ---------- LAYAR TENGAH ---------- -->
+    <main class="panel-center">
+      <div class="screen" id="screen">
+
+        <!-- watermark logo O.M.N.I. -->
+        <img class="omni-logo" src="assets/img/OMNI_logo_HD.webp" alt="" aria-hidden="true" draggable="false">
+
+        <!-- Visual File Explorer Mirror (READ-ONLY) -->
+        <section class="explorer" id="explorer" aria-label="File explorer (hanya baca)">
+          <header class="exp-head"><span id="expPath">C:\STRIKE_OS</span></header>
+          <div class="exp-body" id="expGrid"></div>
+          <footer class="exp-foot"><span id="expFoot">0 objek</span><span>MIRROR · READ-ONLY</span></footer>
+        </section>
+
+        <!-- Konsol Terminal DOS -->
+        <section class="terminal" id="terminal" aria-label="Terminal DOS">
+          <div class="term-scroll" id="termScroll">
+            <div class="term-out" id="termOut"></div>
+            <div class="prompt-wrap" id="promptWrap">
+              <div class="prompt-pre" id="promptPre"></div>
+              <div class="prompt-row" id="promptRow">
+                <span class="prompt-last" id="promptLast">C:\STRIKE_OS&gt;</span>
+                <input class="term-input" id="termInput" type="text" autocomplete="off" autocapitalize="off"
+                       autocorrect="off" spellcheck="false" aria-label="Ketik perintah DOS" maxlength="160">
+              </div>
+            </div>
+          </div>
+          <div class="crt-fx" aria-hidden="true"></div>
+        </section>
+
+        <!-- Boot splash -->
+        <div class="boot-splash" id="bootSplash">
+          <img class="splash-logo" src="assets/img/OMNI_logo_HD.webp" alt="Logo O.M.N.I." draggable="false">
+          <div class="splash-title">O.M.N.I.</div>
+          <div class="splash-sub">G.U.N.D.A.M. M.O.S.</div>
+          <div class="splash-load"><i></i></div>
+          <div class="splash-note">Memuat Mobile Operating System…</div>
+        </div>
+
+        <!-- Layar mati + tombol ignition -->
+        <div class="screen-off" id="screenOff">
+          <button class="btn-power" id="btnPower" type="button">
+            <span class="power-icon" aria-hidden="true"></span>
+            <span>IGNITION / POWER ON</span>
+          </button>
+          <p class="power-note">Klik untuk menyalakan kokpit &middot; pastikan suara aktif</p>
+          <button class="back-link" id="btnBackMenu" type="button">&lsaquo; KEMBALI KE PILIH MODE</button>
+        </div>
+      </div>
+
+      <div class="ticker" id="ticker" aria-live="polite">STANDBY — nyalakan kokpit dengan tombol IGNITION</div>
+    </main>
+
+    <!-- ---------- PANEL KANAN ---------- -->
+    <aside class="panel-right">
+      <div class="strip">
+        <i class="slot s1"></i><i class="slot s2"></i>
+        <i class="dot d1"></i><i class="dot d2"></i>
+        <i class="ybar y1"></i><i class="ybar y2"></i>
+        <div class="prog-label" id="progLabel">0%</div>
+        <div class="prog" id="progSeg" role="progressbar" aria-label="Kalibrasi OS" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+      </div>
+      <div class="rpanel">
+        <div class="phase" id="phaseShift">PHASE SHIFT</div>
+        <div class="plate"></div>
+        <div class="statblock">
+          <i class="gbar"></i><i class="gbar"></i>
+          <div class="biglamp" id="bigLamp"></div>
+          <div class="tab"></div>
+        </div>
+        <button class="btn-help" id="btnHelp" type="button" disabled>HELP</button>
+        <button class="btn-snd js-snd" id="btnMute" type="button" aria-pressed="false" title="Mute / Unmute suara"><span class="lbl-txt">SND ON</span></button>
+        <button class="btn-fs js-fs" id="btnFs" type="button" aria-pressed="false" title="Layar Penuh (Fullscreen)"><span class="lbl-txt">FULL</span></button>
+        <div class="knob-small"></div>
+        <div class="knob-big" id="knob"><i></i></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===================== MENU (HOME / LEVEL / MATERIAL) ===================== -->
+  <div class="menu-bg" id="menuBg" aria-hidden="true">
+    <svg class="mech" viewBox="0 0 600 640" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="mArmor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a5565"/><stop offset=".5" stop-color="#232a34"/><stop offset="1" stop-color="#10141a"/></linearGradient>
+        <linearGradient id="mFin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8896a8"/><stop offset="1" stop-color="#2b323d"/></linearGradient>
+        <radialGradient id="mEye" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#bff6ff"/><stop offset="1" stop-color="#18b8ff"/></radialGradient>
+      </defs>
+      <path d="M300 250 L95 20 L150 18 L312 205Z" fill="url(#mFin)"/>
+      <path d="M300 250 L505 20 L450 18 L288 205Z" fill="url(#mFin)"/>
+      <path d="M185 240 L415 240 L462 330 L432 480 L300 585 L168 480 L138 330Z" fill="url(#mArmor)" stroke="#6b7889" stroke-width="3"/>
+      <path d="M262 150 L338 150 L350 240 L250 240Z" fill="#3a4350" stroke="#6b7889" stroke-width="2"/>
+      <rect x="282" y="168" width="36" height="22" fill="#c8342f"/>
+      <path d="M200 335 L300 372 L400 335 L384 392 L300 418 L216 392Z" fill="#06090d" stroke="#53616f" stroke-width="3"/>
+      <path d="M222 360 L286 380 L286 392 L232 380Z" fill="url(#mEye)"/>
+      <path d="M378 360 L314 380 L314 392 L368 380Z" fill="url(#mEye)"/>
+      <path d="M232 470 L368 470 M246 490 L354 490 M262 510 L338 510" stroke="#56626f" stroke-width="5" stroke-linecap="round"/>
+      <path d="M185 240 L300 215 L415 240" fill="none" stroke="#8d9bad" stroke-width="3"/>
+    </svg>
+    <img class="menu-bg-img" src="assets/img/menu_bg.jpg" alt="" onerror="this.remove()">
+    <div class="menu-vignette"></div>
+  </div>
+
+  <div class="menu-tools" id="menuTools">
+    <button class="tool-btn js-snd" type="button" aria-pressed="false" title="Mute / Unmute suara"><span class="lbl-txt">SND ON</span></button>
+    <button class="tool-btn js-fs" type="button" aria-pressed="false" title="Layar Penuh (Fullscreen)"><span class="lbl-txt">FULL</span></button>
+  </div>
+
+  <!-- HOME / MAIN MENU -->
+  <section class="layer home" id="homeScreen" aria-label="Menu utama">
+    <div class="home-main">
+      <h1 class="game-title"><span>MS-D.O.S</span><span>GUNDAM</span></h1>
+      <p class="game-sub">G.U.N.D.A.M. M.O.S. &middot; Simulasi Disk Operating System</p>
+      <nav class="menu-list" aria-label="Menu">
+        <button class="menu-btn" id="btnStart" type="button">START</button>
+        <button class="menu-btn" id="btnMaterial" type="button">MATERIAL</button>
+        <button class="menu-btn" id="btnExit" type="button">EXIT</button>
+      </nav>
+    </div>
+    <footer class="home-foot">
+      <img src="assets/img/OMNI_logo_HD.webp" alt="" draggable="false">
+      <span>O.M.N.I. Defense Systems &middot; Panah &uarr;&darr; + Enter untuk memilih</span>
+    </footer>
+  </section>
+
+  <!-- LEVEL STAGE -->
+  <section class="layer level" id="levelScreen" aria-label="Pilih mode">
+    <div class="level-panel">
+      <div class="level-tab">SELECT MODE</div>
+      <div class="mode-row">
+        <button class="mode-card" id="modeTutorial" type="button">
+          <span class="mode-art art-tutorial">
+            <img src="assets/img/mode_tutorial.png" alt="" draggable="false" onerror="this.remove()">
+            <span class="art-num">01</span>
+          </span>
+          <span class="mode-name">TUTORIAL</span>
+          <span class="mode-desc">5 misi dasar DOS</span>
+        </button>
+        <button class="mode-card locked" id="modeAdvance" type="button" aria-disabled="true">
+          <span class="mode-art art-advance">
+            <img src="assets/img/mode_advance.png" alt="" draggable="false" onerror="this.remove()">
+            <span class="art-num">02</span>
+            <span class="lock-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10H7zm2 0h6V7a3 3 0 0 0-6 0v3z"/></svg>
+              <b>TERKUNCI</b>
+            </span>
+          </span>
+          <span class="mode-name">ADVANCE</span>
+          <span class="mode-desc">Segera hadir</span>
+        </button>
+      </div>
+      <p class="lock-hint" id="lockHint">Mode ADVANCE masih terkunci &mdash; segera hadir. Mulai dari TUTORIAL dulu, Pilot!</p>
+      <button class="back-link" id="btnLevelBack" type="button">&lsaquo; KEMBALI</button>
+    </div>
+  </section>
+
+  <!-- MATERIAL -->
+  <section class="layer material" id="materialScreen" aria-label="Material">
+    <div class="mat-panel">
+      <header class="mat-head">
+        <button class="back-link" id="btnMatBack" type="button">&lsaquo; KEMBALI</button>
+        <h2>MATERIAL <small>Pustaka perintah DOS + contoh singkat</small></h2>
+        <input class="mat-search" id="matSearch" type="search" placeholder="Cari perintah… (DIR, RD, ?)" autocomplete="off" spellcheck="false" aria-label="Cari materi">
+      </header>
+      <nav class="help-tabs mat-tabs" id="matTabs"></nav>
+      <div class="modal-body mat-body" id="matBody"></div>
+    </div>
+  </section>
+  <!-- ===================== CUTSCENE ===================== -->
+  <div class="cutscene" id="cutscene">
+    <video id="cutVideo" playsinline preload="auto"></video>
+    <button class="skip-btn" id="btnSkip" type="button">[SKIP CUTSCENE &gt;&gt;]</button>
+  </div>
+
+  <!-- ===================== MODAL HELP ===================== -->
+  <div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <div class="modal-card">
+      <header class="modal-head">
+        <h2 id="helpTitle">BUKU SAKU SINTAKS DOS</h2>
+        <button class="modal-close" id="helpClose" type="button" aria-label="Tutup (Esc)">&times;</button>
+      </header>
+      <nav class="help-tabs" id="helpTabs"></nav>
+      <div class="modal-body" id="helpBody"></div>
+      <footer class="modal-foot"><span>Tekan <kbd>Esc</kbd> untuk menutup &middot; Perintah DOS tidak membedakan huruf besar/kecil</span><button class="foot-btn" id="btnReTut" type="button">&#9432; ULANGI TUTORIAL</button></footer>
+    </div>
+  </div>
+
+  <!-- ===================== PAUSE ===================== -->
+  <div class="pause-overlay" id="pauseOverlay" hidden>
+    <div class="pause-card">
+      <h2>SYSTEM PAUSED</h2>
+      <p>Kalibrasi OS ditahan sementara.</p>
+      <button class="big-btn" id="btnResume" type="button">RESUME</button>
+      <button class="big-btn ghost" id="btnRestart" type="button">RESTART MISI</button>
+      <button class="big-btn ghost" id="btnPauseMenu" type="button">KE MENU UTAMA</button>
+      <small class="pause-warn">Progres misi saat ini akan hilang bila kembali ke menu.</small>
+    </div>
+  </div>
+
+  <!-- ===================== RINGKASAN KELULUSAN ===================== -->
+  <div class="summary" id="summary" hidden>
+    <div class="summary-card">
+      <div class="sum-badge" id="sumRank">S</div>
+      <h2>MISI LULUS — G.U.N.D.A.M. M.O.S. ONLINE</h2>
+      <p class="sum-sub">Kalibrasi OS 100% &middot; Phase Shift Armor aktif. Pilot dinyatakan <strong>LULUS</strong>.</p>
+      <div class="sum-stats" id="sumStats"></div>
+      <h3>Kompetensi DOS yang dikuasai</h3>
+      <ul class="sum-list" id="sumList"></ul>
+      <div class="sum-actions">
+        <button class="big-btn" id="btnAgain" type="button">ULANGI MISI</button>
+        <button class="big-btn ghost" id="btnSumMenu" type="button">MENU UTAMA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TUTORIAL (COACHMARK) ===================== -->
+  <div class="tutorial" id="tutorial" hidden>
+    <div class="tut-spot" id="tutSpot"></div>
+    <div class="tut-card" id="tutCard" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+      <div class="tut-step" id="tutStep">1 / 1</div>
+      <h3 id="tutTitle"></h3>
+      <div class="tut-text" id="tutText"></div>
+      <div class="tut-dots" id="tutDots"></div>
+      <label class="tut-never"><input type="checkbox" id="tutNever"> Jangan tampilkan lagi saat masuk game</label>
+      <div class="tut-actions">
+        <button class="tut-link" id="tutSkip" type="button">LEWATI</button>
+        <span class="spacer"></span>
+        <button class="tut-btn" id="tutPrev" type="button">&lsaquo; KEMBALI</button>
+        <button class="tut-btn primary" id="tutNext" type="button">BERIKUTNYA &rsaquo;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== EXIT ===================== -->
+  <div class="exit-screen" id="exitScreen" hidden>
+    <div class="exit-card">
+      <h2>TERIMA KASIH, PILOT!</h2>
+      <p>Game dihentikan. Kamu dapat menutup tab/jendela browser ini.</p>
+      <button class="big-btn" id="btnExitBack" type="button">KEMBALI KE MENU</button>
+    </div>
+  </div>
+
+</div>
+
+<noscript><p style="color:#fff;font-family:sans-serif;padding:2rem">Game ini membutuhkan JavaScript.</p></noscript>
+<script src="script.js"></script>
+</body>
+</html>
