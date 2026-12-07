@@ -2,6 +2,7 @@
 =================
 Letakkan file audio (MP3) di folder ini dengan nama persis:
 
+  menu_bgm.mp3 -> musik latar (loop) di Main Menu, Material, & Select Mode
   bgm.mp3      -> musik latar (loop) saat GAMEPLAY
   type.mp3     -> SFX ketikan keyboard (sangat pendek, < 0.1 detik)
   enter.mp3    -> SFX tombol Enter

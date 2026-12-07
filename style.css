@@ -145,7 +145,7 @@ button { font-family: inherit; cursor: pointer; }
 /* ---------- Visual File Explorer (cermin read-only) ---------- */
 .explorer {
   display: none;
-  position: absolute; left: 2%; right: 2%; top: 2.4%; height: 62%;
+  position: absolute; left: 2%; right: 2%; top: 2.4%; height: 48%;
   flex-direction: column;
   background: #fff176;
   border: .4cqw solid #05080b; border-radius: .6cqw;
@@ -224,7 +224,7 @@ button { font-family: inherit; cursor: pointer; }
 /* ---------- Terminal DOS (CRT) ---------- */
 .terminal {
   display: none;
-  position: absolute; left: 2%; right: 2%; bottom: 2.4%; height: 32.5%;
+  position: absolute; left: 2%; right: 2%; bottom: 2.4%; height: 44.5%;
   background: var(--term-bg);
   border: .4cqw solid #596070; border-radius: .6cqw;
   overflow: hidden; cursor: text;
@@ -506,10 +506,10 @@ button:focus-visible { outline: .2cqw solid #fff; outline-offset: .15cqw; }
    MENU: HOME / LEVEL STAGE / MATERIAL
    ===================================================================== */
 .menu-bg, .layer, .menu-tools, .tutorial { display: none; }
-.stage[data-state="HOME"] .menu-bg, .stage[data-state="LEVEL_SELECT"] .menu-bg, .stage[data-state="MATERIAL"] .menu-bg { display: block; }
+.stage[data-state="TITLE"] .menu-bg, .stage[data-state="HOME"] .menu-bg, .stage[data-state="LEVEL_SELECT"] .menu-bg, .stage[data-state="MATERIAL"] .menu-bg { display: block; }
 .stage[data-state="HOME"] .menu-tools, .stage[data-state="LEVEL_SELECT"] .menu-tools, .stage[data-state="MATERIAL"] .menu-tools { display: flex; }
-.stage[data-state="HOME"] .layer.home, .stage[data-state="LEVEL_SELECT"] .layer.level, .stage[data-state="MATERIAL"] .layer.material { display: flex; animation: layerIn .4s ease both; }
-.stage[data-state="HOME"] .cockpit, .stage[data-state="LEVEL_SELECT"] .cockpit, .stage[data-state="MATERIAL"] .cockpit { display: none; }
+.stage[data-state="TITLE"] .layer.title-screen, .stage[data-state="HOME"] .layer.home, .stage[data-state="LEVEL_SELECT"] .layer.level, .stage[data-state="MATERIAL"] .layer.material { display: flex; animation: layerIn .4s ease both; }
+.stage[data-state="TITLE"] .cockpit, .stage[data-state="HOME"] .cockpit, .stage[data-state="LEVEL_SELECT"] .cockpit, .stage[data-state="MATERIAL"] .cockpit { display: none; }
 .tutorial:not([hidden]) { display: block; }
 @keyframes layerIn { from { opacity: 0; transform: translateY(1cqw); } to { opacity: 1; transform: none; } }
 
@@ -541,6 +541,18 @@ button:focus-visible { outline: .2cqw solid #fff; outline-offset: .15cqw; }
 .tool-btn:hover { background: rgba(40,70,100,.85); border-color: #6ec6ff; color: #fff; }
 .tool-btn[aria-pressed="true"] { color: #9dffb4; border-color: #368a68; }
 .tool-btn.js-snd[aria-pressed="true"] { color: #ff9b8a; border-color: #8a4a55; }
+
+/* ---------- TITLE (CLICK ANYWHERE) ---------- */
+.title-screen { cursor: pointer; align-items: center; justify-content: center; text-align: center; }
+.title-main { display: flex; flex-direction: column; align-items: center; }
+.title-prompt {
+  margin: 4.2cqw 0 0; padding: .7cqw 2.4cqw;
+  font-family: var(--disp); font-weight: 600; font-size: 1.35cqw; letter-spacing: .28cqw; color: #e8f6ff;
+  text-shadow: 0 0 1.2cqw rgba(110,198,255,.85), 0 0 .4cqw #000;
+  animation: titlePulse 1.8s ease-in-out infinite;
+}
+.title-sub { margin: .5cqw 0 0; font-family: var(--mono); font-size: max(10px, .9cqw); color: #8fb0cc; opacity: .85; text-shadow: 0 0 .5cqw #000; }
+@keyframes titlePulse { 0%, 100% { opacity: 1; } 50% { opacity: .28; } }
 
 /* ---------- HOME ---------- */
 .home-main { margin: auto; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 1cqw; }

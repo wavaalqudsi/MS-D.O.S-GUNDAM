@@ -18,6 +18,7 @@
 const CONFIG = {
   video: { intro: 'assets/video/intro.mp4', outro: 'assets/video/outro.mp4' },
   audio: {
+    menuBgm: 'assets/audio/menu_bgm.mp3',
     bgm:     'assets/audio/bgm.mp3',
     type:    'assets/audio/type.mp3',
     enter:   'assets/audio/enter.mp3',
@@ -58,7 +59,7 @@ function lev(a, b) {            // jarak edit (untuk saran "mungkin maksudmu")
 const Sound = (() => {
   const el = {}, ready = {}, failed = {};
   let ctx = null, master = null, bgmBus = null, bgmTimer = null;
-  let muted = false, paused = false, bgmWanted = false, lastType = 0;
+  let muted = false, paused = false, bgmTrack = null, bgmPending = false, lastType = 0;
 
   try { muted = localStorage.getItem('gmos.muted') === '1'; } catch (e) { /* abaikan */ }
 
@@ -72,9 +73,12 @@ const Sound = (() => {
       a.src = src;
       el[k] = a;
     });
-    el.bgm.loop = true;
-    el.bgm.volume = 0.35;
-    el.bgm.muted = muted;
+    ['bgm', 'menuBgm'].forEach(k => {
+      if (!el[k]) return;
+      el[k].loop = true;
+      el[k].volume = k === 'menuBgm' ? 0.32 : 0.35;
+      el[k].muted = muted;
+    });
   }
 
   function unlock() {
@@ -87,7 +91,10 @@ const Sound = (() => {
         master.connect(ctx.destination);
       }
     }
-    if (ctx && ctx.state === 'suspended' && !paused) ctx.resume().catch(() => {});
+    if (ctx && ctx.state === 'suspended' && !paused) {
+      ctx.resume().then(() => { if (bgmTrack && bgmPending && !paused) startBgm(bgmTrack, true); }).catch(() => {});
+    }
+    if (bgmTrack && bgmPending && !paused) startBgm(bgmTrack, true);
   }
 
   function tone({ type = 'sine', f = 440, f2 = null, dur = 0.1, vol = 0.1, at = 0, bus = null }) {
@@ -145,18 +152,22 @@ const Sound = (() => {
     if (synth[name]) { unlock(); synth[name](); }
   }
 
-  /* ---- BGM ---- */
-  function startSynthBgm() {
-    if (!ctx || bgmTimer) return;
-    bgmBus = ctx.createGain(); bgmBus.gain.value = 0.55; bgmBus.connect(master);
-    const prog = [[110, 164.81, 220], [87.31, 130.81, 174.61], [98, 146.83, 196], [82.41, 123.47, 164.81]];
+  /* ---- BGM (menu & gameplay) ---- */
+  function startSynthBgm(track = 'game') {
+    if (!ctx) return;
+    if (ctx.state === 'suspended') { bgmPending = true; return; }
+    if (bgmTimer) return;
+    bgmBus = ctx.createGain(); bgmBus.gain.value = track === 'menu' ? 0.45 : 0.55; bgmBus.connect(master);
+    const prog = track === 'menu'
+      ? [[130.81, 196.00, 246.94], [110.00, 164.81, 220.00], [87.31, 130.81, 196.00], [98.00, 146.83, 220.00]]
+      : [[110, 164.81, 220], [87.31, 130.81, 174.61], [98, 146.83, 196], [82.41, 123.47, 164.81]];
     let step = 0;
     const bar = () => {
       const chord = prog[step++ % prog.length];
       chord.forEach(f => tone({ type: 'triangle', f, dur: 4.6, vol: 0.05, bus: bgmBus }));
       for (let i = 0; i < 8; i++) {
         const f = chord[i % 3] * (i % 4 === 3 ? 4 : 2);
-        tone({ type: 'sine', f, dur: 0.45, vol: 0.035, at: i * 0.5, bus: bgmBus });
+        tone({ type: 'sine', f, dur: 0.45, vol: track === 'menu' ? 0.025 : 0.035, at: i * 0.5, bus: bgmBus });
       }
       tone({ type: 'sine', f: chord[0] / 2, dur: 3.8, vol: 0.07, bus: bgmBus });
     };
@@ -172,16 +183,30 @@ const Sound = (() => {
     }
   }
 
-  function startBgm() {
-    bgmWanted = true;
-    unlock();
-    if (failed.bgm) { startSynthBgm(); return; }
-    el.bgm.currentTime = 0;
-    el.bgm.play().catch(() => { if (bgmWanted) startSynthBgm(); });
+  function startBgm(track = 'game', force = false) {
+    if (!force && bgmTrack === track && !bgmPending) return;   // lanjutkan loop tanpa restart
+    if (bgmTrack && bgmTrack !== track) stopBgm();
+    bgmTrack = track;
+    bgmPending = false;
+    const key = track === 'menu' ? 'menuBgm' : 'bgm';
+    const audioEl = el[key];
+    if (!audioEl || failed[key]) {
+      if (ctx) { startSynthBgm(track); } else { bgmPending = true; }
+      return;
+    }
+    if (!force) audioEl.currentTime = 0;
+    const p = audioEl.play();
+    if (p && p.catch) p.catch(err => {
+      if (bgmTrack !== track) return;
+      if (err && err.name === 'NotAllowedError') { bgmPending = true; return; }
+      if (ctx) startSynthBgm(track); else bgmPending = true;
+    });
   }
   function stopBgm() {
-    bgmWanted = false;
-    el.bgm && el.bgm.pause();
+    bgmTrack = null;
+    bgmPending = false;
+    if (el.bgm) el.bgm.pause();
+    if (el.menuBgm) el.menuBgm.pause();
     stopSynthBgm();
   }
 
@@ -189,16 +214,19 @@ const Sound = (() => {
     muted = !!m;
     if (master) master.gain.value = muted ? 0 : 1;
     if (el.bgm) el.bgm.muted = muted;
+    if (el.menuBgm) el.menuBgm.muted = muted;
     try { localStorage.setItem('gmos.muted', muted ? '1' : '0'); } catch (e) { /* abaikan */ }
   }
   function setPaused(p) {
     paused = !!p;
+    const key = bgmTrack === 'menu' ? 'menuBgm' : 'bgm';
     if (p) {
       if (ctx) ctx.suspend().catch(() => {});
-      el.bgm && el.bgm.pause();
+      if (el.bgm) el.bgm.pause();
+      if (el.menuBgm) el.menuBgm.pause();
     } else {
       if (ctx) ctx.resume().catch(() => {});
-      if (bgmWanted && ready.bgm) el.bgm.play().catch(() => {});
+      if (bgmTrack && ready[key] && el[key]) el[key].play().catch(() => {});
     }
   }
 
@@ -1828,6 +1856,7 @@ const Tutorial = (() => {
    ===================================================================== */
 const Game = (() => {
   const ALLOWED = {
+    TITLE: ['HOME'],
     HOME: ['MATERIAL', 'LEVEL_SELECT'],
     MATERIAL: ['HOME'],
     LEVEL_SELECT: ['HOME', 'POWER_OFF'],
@@ -1837,7 +1866,7 @@ const Game = (() => {
     GAMEPLAY: ['OUTRO_CUTSCENE'],
     OUTRO_CUTSCENE: ['POWER_OFF'],
   };
-  let state = 'HOME', paused = false, pausedAt = 0, bootTimer = null, finaleTimer = null, holdAt = 0, holdCount = 0;
+  let state = 'TITLE', paused = false, pausedAt = 0, bootTimer = null, finaleTimer = null, holdAt = 0, holdCount = 0;
   const api = {
     inputLocked: false,
     get state() { return state; },
@@ -1877,13 +1906,15 @@ const Game = (() => {
     const v = $('cutVideo'); v.onended = v.onerror = v.onplaying = null;
     try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* abaikan */ }
     resetAll();
+    if (target === 'HOME' || target === 'LEVEL_SELECT' || target === 'MATERIAL') Sound.startBgm('menu');
     if (FOCUS[target]) FOCUS[target]();
   }
 
   const ENTER = {
-    HOME() { FOCUS.HOME(); },
-    MATERIAL() { Material.onEnter(); FOCUS.MATERIAL(); },
-    LEVEL_SELECT() { $('lockHint').classList.remove('show'); FOCUS.LEVEL_SELECT(); },
+    TITLE() {},
+    HOME() { Sound.startBgm('menu'); FOCUS.HOME(); },
+    MATERIAL() { Sound.startBgm('menu'); Material.onEnter(); FOCUS.MATERIAL(); },
+    LEVEL_SELECT() { Sound.startBgm('menu'); $('lockHint').classList.remove('show'); FOCUS.LEVEL_SELECT(); },
     POWER_OFF() { resetAll(); FOCUS.POWER_OFF(); },
     INTRO_CUTSCENE() { Cutscene.play(CONFIG.video.intro, () => go('BOOT_SPLASH')); },
     BOOT_SPLASH() {
@@ -2032,7 +2063,18 @@ const Game = (() => {
   /* ---------- binding UI ---------- */
   function bind() {
     const on = (id, fn) => $(id).addEventListener('click', fn);
-    document.addEventListener('pointerdown', () => Sound.unlock(), { once: true });
+    const unlockOnce = () => Sound.unlock();
+    document.addEventListener('pointerdown', unlockOnce, { once: true });
+    document.addEventListener('keydown', unlockOnce, { once: true });
+
+    // layar pembuka (klik di mana saja / tekan tombol untuk buka audio & masuk menu)
+    const enterFromTitle = () => {
+      if (state !== 'TITLE') return;
+      Sound.unlock();
+      Sound.play('click');
+      go('HOME');
+    };
+    on('titleScreen', enterFromTitle);
 
     // menu utama
     on('btnStart', () => { Sound.unlock(); Sound.play('click'); enterFullscreen(); go('LEVEL_SELECT'); });
@@ -2082,6 +2124,10 @@ const Game = (() => {
     syncFs(); syncSnd();
 
     document.addEventListener('keydown', e => {
+      if (state === 'TITLE') {
+        if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) return;
+        e.preventDefault(); enterFromTitle(); return;
+      }
       if (Tutorial.isOpen()) { if (Tutorial.key(e)) { e.preventDefault(); e.stopPropagation(); } return; }
       if (state === 'HOME' || state === 'LEVEL_SELECT' || state === 'MATERIAL' || state === 'POWER_OFF') { menuKey(e); return; }
       if (e.key === 'Escape') {
@@ -2102,10 +2148,10 @@ const Game = (() => {
 
   api.init = function () {
     Sound.preload();
-    Cutscene.preload(CONFIG.video.intro);             // preload intro sejak layar HOME
+    Cutscene.preload(CONFIG.video.intro);             // preload intro sejak layar TITLE
     T.init(); Lamps.init(); Material.init(); Tutorial.init();
     bind();
-    forceReset('HOME');
+    forceReset('TITLE');
   };
   api.go = go;
   api.forceReset = forceReset;
